@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hemeroteca</title>
+<style>
+:root{--v:#0d8878;--t:#23342f;--s:#586963;--l:#d5dfdc;--f:#f2f6f5}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--t);background:#fff}
+main,footer{max-width:1040px;margin:0 auto;padding:24px 20px}h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4rem}h2{font-size:1.15rem;margin:0}
+.intro{color:var(--s);max-width:70ch;margin:0 0 1.2rem;white-space:pre-line}
+label{font-size:.85rem;color:var(--s);display:block}input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:.5rem .6rem;border:1px solid #9fb1ab;border-radius:6px;background:#fff}
+:focus-visible{outline:3px solid #0d887866;outline-offset:1px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.7rem;margin:.8rem 0;align-items:end}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;border-bottom:1px solid var(--l);padding:.5rem 0}
+.bar div{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+button{background:#fff;border:1px solid #9fb1ab;border-radius:6px;padding:.4rem .8rem;cursor:pointer}button:hover{border-color:var(--v)}
+ol{list-style:none;margin:0;padding:0}li.r{padding:1rem 0;border-bottom:1px solid var(--l)}
+.t{background:none;border:0;padding:0;text-align:left;font-weight:650;font-size:1.08rem;color:#08685b;text-decoration:underline;text-underline-offset:3px}
+.m{color:var(--s);font-size:.93rem}.sn{margin:.35rem 0 0}mark{background:#fbe3a1;color:inherit;padding:0 .1em}
+.d{background:var(--f);border-radius:8px;padding:1rem;margin-top:.7rem}dl{display:grid;grid-template-columns:minmax(110px,190px) 1fr;gap:.3rem 1rem;margin:0}dt{color:var(--s)}dd{margin:0;overflow-wrap:anywhere}
+.x{white-space:pre-wrap;border-top:1px solid var(--l);margin-top:1rem;padding-top:1rem;max-width:72ch}a{color:#08685b}
+footer{border-top:1px solid var(--l);color:var(--s);font-size:.85rem}.logos{display:flex;flex-wrap:wrap;gap:1.4rem;align-items:center;margin-bottom:.8rem}.logos img{height:auto;max-width:100%}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:.4rem}}
+</style></head><body><main>
+<h1 id="title"></h1><p class="intro" id="intro"></p>
+<form id="form" role="search"><label for="q">Buscar</label><input id="q" type="search" autocomplete="off"><div class="m" id="hint"></div>
+<div class="filters" id="filters"></div></form>
+<div class="bar"><strong id="count" aria-live="polite"></strong><div><label for="sort">Orden</label><select id="sort" style="width:auto"><option value="d">Fecha</option><option value="D">Fecha, más reciente antes</option><option value="t">Título</option></select>
+<button id="clear" type="button">Quitar filtros</button><button id="csv" type="button">Descargar resultados (CSV)</button></div></div>
+<ol id="list"></ol><p><button id="more" type="button" hidden>Mostrar más</button></p></main>
+<footer><div class="logos" id="logos"></div><p id="foot"></p></footer>
+<script id="data" type="application/json">/*DATOS*/</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.getElementById(id);
+const fold=s=>[...(s||'').normalize('NFC')].map(c=>/[ñÑ]/.test(c)?'ñ':(c.normalize('NFD')[0]||c).toLowerCase()).join('');
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+const safe=u=>/^https?:\/\//i.test(u||'')?u:null;
+const F=[['n','Periódico'],['co','País'],['a','Autoría'],['k','Tipo'],['th','Tema'],['nm','Persona, lugar o institución'],['rel','Relación']];
+for(const r of D.textos){r.nm=(r.names||[]).map(x=>x[0]);r.h=' '+fold([r.t,r.a,r.n,r.c,r.co,r.sec,...r.th,...r.nm,...(r.prev||[]).map(p=>p.n)].join(' '))+' '+(r.w||'')+' '+(r.x?fold(r.x):'')+' ';r.h=r.h.replace(/[^\p{L}\p{N}]+/gu,' ');}
+document.title=D.titulo;$('title').textContent=D.titulo;$('intro').textContent=D.intro;if(!D.intro)$('intro').remove();
+$('hint').textContent=(D.palabras?'Busca en las fichas y en las palabras de los textos.':'Busca en los datos de las fichas.')+' No importan las tildes. Basta con el principio de la palabra: divorci encuentra divorcio y divorciada.'+(D.completos?' Entre comillas se busca la frase exacta en los textos completos.':'');
+const vals=(r,k)=>Array.isArray(r[k])?r[k]:r[k]?[r[k]]:[];const controls={};
+for(const[k,label]of F){const n=new Map();for(const r of D.textos)for(const v of new Set(vals(r,k)))n.set(v,(n.get(v)||0)+1);if(!n.size)continue;
+ const box=el('div'),l=el('label',label),s=el('select');s.id='f_'+k;l.htmlFor=s.id;s.append(new Option('Todos',''));[...n].sort((a,b)=>a[0].localeCompare(b[0],'es')).forEach(([v,c])=>s.append(new Option(`${v} (${c})`,v)));box.append(l,s);$('filters').append(box);controls[k]=s;}
+for(const[k,label]of[['from','Desde el año'],['to','Hasta el año']]){const box=el('div'),l=el('label',label),i=el('input');i.id='f_'+k;i.type='number';i.min=1500;i.max=2100;l.htmlFor=i.id;box.append(l,i);$('filters').append(box);controls[k]=i;}
+let found=[],shown=20;
+function terms(){const out=[];for(const m of $('q').value.matchAll(/"([^"]+)"|(\S+)/g)){const t=fold(m[1]||m[2]).replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(t)out.push({t,phrase:!!m[1]});}return out;}
+function run(keep){const T=terms(),y=r=>+(r.d||'').slice(0,4);
+ found=D.textos.filter(r=>{if(!T.every(x=>r.h.includes(' '+x.t)))return false;
+  for(const[k]of F)if(controls[k]&&controls[k].value&&!vals(r,k).includes(controls[k].value))return false;
+  const a=+controls.from.value,b=+controls.to.value;return!((a||b)&&!y(r))&&!(a&&y(r)<a)&&!(b&&y(r)>b);});
+ const s=$('sort').value;found.sort((a,b)=>s==='t'?a.t.localeCompare(b.t,'es'):(!a.d-!b.d)||(s==='D'?-1:1)*(a.d||'').localeCompare(b.d||'')||a.t.localeCompare(b.t,'es'));
+ if(!keep)shown=20;draw();const p=new URLSearchParams();if($('q').value)p.set('q',$('q').value);for(const k in controls)if(controls[k].value)p.set(k,controls[k].value);if(s!=='d')p.set('orden',s);
+ try{history.replaceState(null,'','#'+p);}catch(e){}}
+function snippet(r,T){if(!r.x||!T.length)return null;const f=fold(r.x);if(f.length!==r.x.length)return null;let i=-1,n=0;for(const x of T){const re=new RegExp('(?<![\\p{L}\\p{N}])'+x.t.replace(/ /g,'[^\\p{L}\\p{N}]+')+'[\\p{L}]*','u'),m=re.exec(f);if(m){i=m.index;n=m[0].length;break;}}
+ if(i<0)return null;const p=el('p',null,'sn'),a=Math.max(0,i-90),b=Math.min(r.x.length,i+n+110);p.append((a?'…':'')+r.x.slice(a,i),el('mark',r.x.slice(i,i+n)),r.x.slice(i+n,b)+(b<r.x.length?'…':''));return p;}
+const day=d=>{const m=/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?$/.exec(d||'');if(!m)return's. f.';const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];return(m[3]?+m[3]+' de ':'')+(m[2]?M[m[2]-1]+' de ':'')+m[1];};
+function detail(r){const box=el('div',null,'d'),dl=el('dl');const row=(k,v)=>{if(!v||(Array.isArray(v)&&!v.length))return;dl.append(el('dt',k));const dd=el('dd');if(v instanceof Node)dd.append(v);else dd.textContent=Array.isArray(v)?v.join(', '):v;dl.append(dd);};
+ const link=(u,t)=>{if(!safe(u))return null;const a=el('a',t);a.href=safe(u);a.target='_blank';a.rel='noopener noreferrer';return a;};
+ row('Autoría',r.a);if(/^Q\d+$/.test(r.q||''))row('Identificación',link('https://www.wikidata.org/wiki/'+r.q,'Ver a '+r.a+' en Wikidata'));row('Firma impresa',r.f);row('Tipo',r.k);row('Periódico',[r.n,[r.c,r.co].filter(Boolean).join(', ')].filter(Boolean).join(' · '));row('Fecha',day(r.d));row('Año y número',[r.v&&'año '+r.v,r.num&&'n.º '+r.num].filter(Boolean).join(', '));row('Página',r.pg);row('Sección',r.sec);row('Relación',r.rel);
+ if(r.th.length){const s=el('span');r.th.forEach((t,i)=>{if(i)s.append(', ');s.append(link(D.unesco[t],t)||t);});row('Temas',s);}const G={PER:'Personas',LOC:'Lugares',ORG:'Instituciones y prensa'};for(const g in G)row(G[g],(r.names||[]).filter(x=>x[1]===g).map(x=>x[0]));
+ if(r.prev&&r.prev.length)row('Publicado antes en',r.prev.map(p=>p.n+(p.d?` (${day(p.d)})`:'')).join('; '));
+ row('Ejemplar',link(r.u,'Ver en la biblioteca digital'));row('Cabecera',link(r.nu,'Ver el periódico'));row('Biblioteca digital',r.ar);row('Archivo',r.li);row('Derechos de la copia',r.ri);box.append(dl);if(r.x)box.append(el('div',r.x,'x'));return box;}
+function draw(){const T=terms();$('count').textContent=found.length===1?'1 texto':`${found.length} textos`;const list=$('list');list.replaceChildren();
+ for(const r of found.slice(0,shown)){const li=el('li',null,'r'),b=el('button',r.t,'t');b.type='button';b.setAttribute('aria-expanded','false');li.append(b,el('div',[r.a,r.n,day(r.d),r.k].filter(Boolean).join(' · '),'m'));const s=snippet(r,T);if(s)li.append(s);let box=null;
+  b.onclick=()=>{if(box){box.remove();box=null;}else{box=detail(r);li.append(box);}b.setAttribute('aria-expanded',String(!!box));};list.append(li);}
+ if(!found.length)list.append(el('li','Ningún texto cumple esos criterios. Prueba con menos palabras o quita algún filtro.','r'));$('more').hidden=found.length<=shown;}
+$('more').onclick=()=>{shown+=20;draw();};$('form').onsubmit=e=>e.preventDefault();let wait;$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(run,180);};
+for(const k in controls)controls[k].onchange=()=>run();$('sort').onchange=()=>run();$('clear').onclick=()=>{$('q').value='';for(const k in controls)controls[k].value='';run();};
+$('csv').onclick=()=>{const C=[['Título','t'],['Autoría','a'],['Wikidata','q'],['Tipo','k'],['Periódico','n'],['Ciudad','c'],['País','co'],['Fecha','d'],['Número','num'],['Página','pg'],['Temas','th'],['Enlace','u']];
+ const q=v=>{v=Array.isArray(v)?v.join(', '):v||'';if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"';};const t='\ufeff'+[C.map(c=>q(c[0])),...found.map(r=>C.map(c=>q(r[c[1]])))].map(r=>r.join(';')).join('\r\n');
+ const a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='resultados.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+for(const l of D.logos){const i=el('img');i.src=l.src;i.alt=l.alt;i.width=l.w;$('logos').append(i);}$('foot').textContent=D.pie;
+function restore(){const p=new URLSearchParams(location.hash.slice(1));$('q').value=p.get('q')||'';for(const k in controls)controls[k].value=p.get(k)||'';$('sort').value=p.get('orden')||'d';run();}
+window.addEventListener('hashchange',restore);restore();
+</script></body></html>
