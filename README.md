@@ -6,9 +6,11 @@ Hemerógrafa es una aplicación independiente de investigación en humanidades d
 
 [Instalación](#instalar) · [Manual](LEEME.md) · [Interoperabilidad y FAIR4RS](docs/INTEROPERABILIDAD.md) · [Desarrollo y pruebas](CONTRIBUTING.md) · [Historial](CHANGELOG.md)
 
+[Software en Zenodo](https://doi.org/10.5281/zenodo.25694713) · [Corpus de 59 textos](https://doi.org/10.5281/zenodo.25694733) · [Repertorio de 206 escritoras](https://doi.org/10.5281/zenodo.25694736)
+
 ## Origen y adaptación
 
-Hemerógrafa se inspira en [hesiOX](https://hesiox.es/), sistema de gestión hemerográfica para humanidades digitales, y adapta su enfoque a las necesidades de GRESEL-UNED. Para estudiar cómo circula un texto entre periódicos, permite cotejar la firma impresa con la autoría normalizada, vincular reimpresiones y preparar redes para Gephi y corpus para Voyant Tools.
+Hemerógrafa se inspira en [hesiOX](https://hesiox.es/), sistema de gestión hemerográfica creado por David García Pascual, y adapta su enfoque a las necesidades de GRESEL-UNED. Para estudiar cómo circula un texto entre periódicos, permite cotejar la firma impresa con la autoría normalizada, vincular reimpresiones y preparar redes para Gephi y corpus para Voyant Tools.
 
 ## De la página de prensa al análisis
 

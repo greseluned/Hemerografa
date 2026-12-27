@@ -50,6 +50,15 @@
     "openpyxl==3.1.5",
     "tomotopy==0.14.0"
   ],
-  "isBasedOn": "https://hesiox.es/",
-  "codeRepository": "https://github.com/greseluned/Hemerografa"
+  "isBasedOn": {
+    "@type": "SoftwareApplication",
+    "name": "hesiOX",
+    "url": "https://hesiox.es/",
+    "creator": {
+      "@type": "Person",
+      "name": "David García Pascual"
+    }
+  },
+  "codeRepository": "https://github.com/greseluned/Hemerografa",
+  "identifier": "https://doi.org/10.5281/zenodo.25694713"
 }

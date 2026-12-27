@@ -15,10 +15,12 @@ abstract: >-
   Exporta redes GEXF para Gephi, corpus para Voyant Tools y anotaciones CoNLL-U.
   Proyecto PID2023-151280OB-C22.
 keywords: [prensa histórica, humanidades digitales, OCR, reconocimiento de entidades, análisis de redes, Gephi, Voyant Tools, FAIR4RS]
+doi: 10.5281/zenodo.25694713
 repository-code: "https://github.com/greseluned/Hemerografa"
 references:
   - type: software
     title: "hesiOX"
     url: "https://hesiox.es/"
     authors:
-      - name: "hesiOX"
+      - family-names: García Pascual
+        given-names: David
