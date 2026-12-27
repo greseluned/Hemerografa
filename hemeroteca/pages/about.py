@@ -204,7 +204,7 @@ def credits(db):
     st.write('Laboratorio de Innovación en Humanidades Digitales (LINHD) · Proyecto GRESEL-UNED · Grupo de Investigación en Humanidades Digitales (INHDIE) · Universidad Nacional de Educación a Distancia (UNED)')
     st.write(FUNDING + '.')
     st.write('Programación asistida con Claude, de Anthropic.')
-    st.markdown('Hemerógrafa se inspira en [hesiOX](https://hesiox.es/), sistema de gestión hemerográfica para humanidades digitales, y adapta su enfoque a las necesidades de GRESEL-UNED. Para estudiar cómo circula un texto entre periódicos, permite cotejar la firma impresa con la autoría normalizada, vincular reimpresiones y preparar redes para Gephi y corpus para Voyant Tools.')
+    st.markdown('Hemerógrafa se inspira en [hesiOX](https://hesiox.es/), sistema de gestión hemerográfica creado por David García Pascual, y adapta su enfoque a las necesidades de GRESEL-UNED. Para estudiar cómo circula un texto entre periódicos, permite cotejar la firma impresa con la autoría normalizada, vincular reimpresiones y preparar redes para Gephi y corpus para Voyant Tools.')
     st.write(f'**Cómo citar:** {CITATION} Versión {__version__}.')
     st.write('Código con licencia GNU GPL 3 o posterior. Los logos pertenecen a sus instituciones y no entran en esa licencia.')
     st.write('**Componentes**')
