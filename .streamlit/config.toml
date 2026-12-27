@@ -1,0 +1,16 @@
+[browser]
+gatherUsageStats = false
+
+[server]
+showEmailPrompt = false
+address = "127.0.0.1"
+maxUploadSize = 300
+
+[theme]
+primaryColor = "#0d8878"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f2f6f5"
+textColor = "#23342f"
+
+[client]
+toolbarMode = "minimal"
