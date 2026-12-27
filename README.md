@@ -1,10 +1,14 @@
-# Hemeroteca
+# Hemerógrafa
 
 **Catálogo, transcripción y análisis de prensa histórica · v1.4.0**
 
-Hemeroteca es una aplicación independiente de investigación en humanidades digitales. Cada proyecto guarda en su propio catálogo las imágenes, el texto transcrito, la firma impresa, la autoría normalizada y los datos del ejemplar. Puedes comenzar con un catálogo vacío, sin una cuenta de GRESEL ni una base de datos previa.
+Hemerógrafa es una aplicación independiente de investigación en humanidades digitales. Cada proyecto guarda en su propio catálogo las imágenes, el texto transcrito, la firma impresa, la autoría normalizada y los datos del ejemplar. Puedes comenzar con un catálogo vacío, sin una cuenta de GRESEL ni una base de datos previa.
 
 [Instalación](#instalar) · [Manual](LEEME.md) · [Interoperabilidad y FAIR4RS](docs/INTEROPERABILIDAD.md) · [Desarrollo y pruebas](CONTRIBUTING.md) · [Historial](CHANGELOG.md)
+
+## Origen y adaptación
+
+Hemerógrafa se inspira en [hesiOX](https://hesiox.es/), sistema de gestión hemerográfica para humanidades digitales, y adapta su enfoque a las necesidades de GRESEL-UNED. Para estudiar cómo circula un texto entre periódicos, permite cotejar la firma impresa con la autoría normalizada, vincular reimpresiones y preparar redes para Gephi y corpus para Voyant Tools.
 
 ## De la página de prensa al análisis
 
@@ -67,7 +71,7 @@ El catálogo se guarda en `Hemeroteca-datos`, en la carpeta de usuario, fuera de
 
 ## Citar
 
-[Rocío Ortuño Casanova](https://orcid.org/0000-0003-2636-8279). (2026). *Hemeroteca: catálogo y análisis de textos en prensa histórica* (v1.4.0) [software]. LINHD, UNED. Los datos para gestores bibliográficos están en [CITATION.cff](CITATION.cff).
+[Rocío Ortuño Casanova](https://orcid.org/0000-0003-2636-8279). (2026). *Hemerógrafa: catálogo y análisis de textos en prensa histórica* (v1.4.0) [software]. LINHD, UNED. Los datos para gestores bibliográficos están en [CITATION.cff](CITATION.cff).
 
 ## Licencia
 

@@ -3,7 +3,7 @@ import streamlit as st
 from hemeroteca.db import Store, data_dir
 from hemeroteca.pages import about, authors, catalog, common, explore, leads, names, networks, publish, settings, text, themes, voyant
 
-st.set_page_config(page_title='Hemeroteca', page_icon='📰', layout='wide')
+st.set_page_config(page_title='Hemerógrafa', page_icon='📰', layout='wide')
 
 
 @st.cache_resource

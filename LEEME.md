@@ -5,7 +5,7 @@ Catálogo local de artículos y poemas publicados en prensa: guarda las imágene
 ## Instalar (Windows de 64 bits)
 
 1. Instala [Python 3.12 de 64 bits](https://www.python.org/downloads/windows/) si no lo tienes. Si ya usabas GRESEL, lo tienes.
-2. Extrae el ZIP en una carpeta, por ejemplo `Documentos\Hemeroteca`.
+2. Extrae el ZIP en una carpeta, por ejemplo `Documentos\Hemerógrafa`.
 3. Haz doble clic en **Instalar.bat**. Hace falta conexión y cerca de 2 GB libres. Si Windows avisa de que no reconoce el archivo, pulsa «Más información» y «Ejecutar de todas formas».
 4. Para usarla, doble clic en **Abrir.bat**. Se abre en el navegador. Para cerrarla, cierra la ventana negra.
 

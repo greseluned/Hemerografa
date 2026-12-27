@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: Si usas esta aplicación en tu investigación, cítala así.
-title: "Hemeroteca: catálogo y análisis de textos en prensa histórica"
+title: "Hemerógrafa: catálogo y análisis de textos en prensa histórica"
 type: software
 version: 1.4.0
 date-released: 2026-12-26
@@ -15,3 +15,10 @@ abstract: >-
   Exporta redes GEXF para Gephi, corpus para Voyant Tools y anotaciones CoNLL-U.
   Proyecto PID2023-151280OB-C22.
 keywords: [prensa histórica, humanidades digitales, OCR, reconocimiento de entidades, análisis de redes, Gephi, Voyant Tools, FAIR4RS]
+repository-code: "https://github.com/greseluned/Hemerografa"
+references:
+  - type: software
+    title: "hesiOX"
+    url: "https://hesiox.es/"
+    authors:
+      - name: "hesiOX"
