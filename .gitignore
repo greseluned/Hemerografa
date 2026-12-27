@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+# Nunca subas catálogos ni imágenes
+Hemeroteca-datos/
+*.sqlite3
+copia-hemeroteca*.zip
+trabajo/

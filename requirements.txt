@@ -1,0 +1,17 @@
+streamlit==1.69.0
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.3.0
+pillow==13.0.0
+pillow-heif==1.9.0
+pypdfium2==5.16.0
+opencv-python-headless==5.1.0.95
+rapidocr==3.10.1
+onnxruntime==1.32.0
+spacy==3.8.21
+https://github.com/explosion/spacy-models/releases/download/es_core_news_md-3.8.0/es_core_news_md-3.8.0-py3-none-any.whl
+scikit-learn==1.10.0
+wordfreq==3.1.1
+requests==2.34.2
+openpyxl==3.1.5
+tomotopy==0.14.0
