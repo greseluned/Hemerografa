@@ -9,8 +9,8 @@ from .common import *
 def page(db):
     st.title('Personas, lugares y más')
     st.caption('Nombres propios detectados automáticamente en las transcripciones. Conviene repasarlos: aquí puedes unir variantes, corregir el tipo o descartar errores.')
-    texts = with_text(filters(db, 'names'))
-    by_id = {t['id']: t for t in texts}
+    texts = with_text(filters(db, 'names', single=True))
+    by_id = {t.get('body_id') or t['id']: t for t in texts}
     add_name(db)
     entities = db.entities(set(by_id))
     if not entities:
@@ -85,7 +85,7 @@ def detail(db, chosen, entities, by_id, kind):
         go_to = st.selectbox('Abrir texto', ids, None, format_func=lambda i: label_of(by_id[i]), key='names_open', placeholder='Elige un texto')
         if go_to:
             st.session_state.pop('names_open')
-            open_text(go_to)
+            open_text(by_id[go_to]['id'])
     with b:
         st.write('**Con quién y con qué aparece**')
         together = defaultdict(set)

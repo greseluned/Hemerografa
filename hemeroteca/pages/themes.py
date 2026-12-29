@@ -6,10 +6,11 @@ import streamlit as st
 from .. import topics
 from ..contrast import distinctive
 from ..language import fold, theme_pattern, words
+from ..works import roots
 from ..thesaurus import ATTRIBUTION, default_keywords, get, suggest, wildcard
 from .common import *
 
-DIMENSIONS = {'date': 'Año', 'country': 'País', 'newspaper': 'Periódico', 'relation': 'Relación', 'author': 'Autoría', 'kind': 'Tipo'}
+DIMENSIONS = {'date': 'Año', 'country': 'País', 'newspaper': 'Periódico', 'relation': 'Relación', 'author': 'Autoría', 'kind': 'Tipo', 'genre': 'Género musical', 'composer': 'Compositor', 'origin': 'Original o traducción'}
 
 
 def page(db):
@@ -32,13 +33,13 @@ def hits(body, keywords):
 
 
 def measure(db):
-    texts = with_text(filters(db, 'themes'))
+    texts = with_text(filters(db, 'themes', single=True))
     if not texts:
         st.info('Guarda alguna transcripción para medir sus temas.')
         return
     themes = db.rows('SELECT * FROM themes ORDER BY label')
     a, b = st.columns(2)
-    dims = [d for d in DIMENSIONS if d != 'relation' or db.setting('figure')]
+    dims = [d for d in DIMENSIONS if (d != 'relation' or db.setting('figure')) and (d not in ('genre', 'origin', 'composer') or any(t[d] for t in texts))]
     dim = a.selectbox('Comparar por', dims, format_func=DIMENSIONS.get)
     how = b.radio('Medida', ['palabras', 'asignados'], horizontal=True,
                   format_func={'palabras': 'Palabras del tema por cada 1.000', 'asignados': '% de textos con el tema asignado'}.get,
@@ -56,8 +57,9 @@ def measure(db):
         st.caption(f'Se muestran los 25 grupos con más textos, de {len(names)}.')
         names = names[:25]
     assigned = defaultdict(set)
+    root = roots(db.texts())  # un tema asignado a una edición vale para todas las de su obra
     for r in db.rows('SELECT * FROM text_themes'):
-        assigned[r['theme_id']].add(r['text_id'])
+        assigned[r['theme_id']].add(root[r['text_id']])
     sizes = {g: sum(len(words(t['body'])) for t in groups[g]) for g in names}
     rows, totals = {}, {}
     for th in themes:
@@ -66,8 +68,8 @@ def measure(db):
             rows[th['label']] = [round(1000 * count[g] / sizes[g], 1) if sizes[g] else 0 for g in names]
             totals[th['label']] = round(1000 * sum(count.values()) / max(1, sum(sizes.values())), 1)
         else:
-            rows[th['label']] = [round(100 * sum(t['id'] in assigned[th['id']] for t in groups[g]) / len(groups[g])) for g in names]
-            totals[th['label']] = round(100 * sum(t['id'] in assigned[th['id']] for g in names for t in groups[g]) / sum(len(groups[g]) for g in names))
+            rows[th['label']] = [round(100 * sum(root[t['id']] in assigned[th['id']] for t in groups[g]) / len(groups[g])) for g in names]
+            totals[th['label']] = round(100 * sum(root[t['id']] in assigned[th['id']] for g in names for t in groups[g]) / sum(len(groups[g]) for g in names))
     order = [k for k in sorted(totals, key=lambda k: -totals[k]) if any(rows[k])]
     if not order:
         st.info('No hay temas que mostrar con esta medida. Si has elegido «asignados», asigna antes temas en las fichas.')
@@ -95,7 +97,7 @@ def measure(db):
         table([{DIMENSIONS[dim]: g, 'Textos': len(groups[g]), 'Palabras': sizes[g], **{k: rows[k][j] for k in order}} for j, g in enumerate(names)], 'temas_por_grupo')
 
 
-PROFILES = {'newspaper': 'Periódico', 'author': 'Autoría', 'country': 'País', 'kind': 'Tipo'}
+PROFILES = {'newspaper': 'Periódico', 'author': 'Autoría', 'country': 'País', 'kind': 'Tipo', 'genre': 'Género musical', 'composer': 'Compositor', 'origin': 'Original o traducción'}
 
 
 @st.cache_data(max_entries=50, show_spinner='Comparando el vocabulario…')
@@ -106,12 +108,12 @@ def contrast(groups):
 def profiles(db):
     """Temas principales de cada periódico o autora y palabras que los distinguen del resto."""
     st.write('Los temas con más presencia en cada grupo y las palabras que lo distinguen de los demás.')
-    texts = with_text(filters(db, 'profiles'))
+    texts = with_text(filters(db, 'profiles', single=True))
     if not texts:
         st.info('Guarda alguna transcripción para ver sus temas.')
         return
     a, b = st.columns(2)
-    dim = a.segmented_control('Ver por', list(PROFILES), default='newspaper', format_func=PROFILES.get, key='profiles_dim') or 'newspaper'
+    dim = a.segmented_control('Ver por', [p for p in PROFILES if p not in ('genre', 'origin', 'composer') or any(t[p] for t in texts)], default='newspaper', format_func=PROFILES.get, key='profiles_dim') or 'newspaper'
     top = b.slider('Temas por grupo', 3, 10, 5, key='profiles_top')
     themes = db.rows('SELECT * FROM themes ORDER BY label')
     groups = defaultdict(list)
@@ -155,7 +157,7 @@ def profiles(db):
 
 def discover(db):
     st.write('Busca grupos de palabras que suelen aparecer juntas, sin partir de una lista (*topic modeling*). A cada grupo se le propone un descriptor del tesauro de la UNESCO; tú decides.')
-    texts = with_text(filters(db, 'discover'))
+    texts = with_text(filters(db, 'discover', single=True))
     if len(texts) < 10:
         st.info(f'Hacen falta al menos 10 textos con transcripción (hay {len(texts)}). Los resultados empiezan a ser fiables a partir de unos 50. '
                 'Mientras tanto, cada ficha sugiere descriptores para su texto en «Temas y nombres».')

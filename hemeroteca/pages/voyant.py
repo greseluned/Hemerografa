@@ -27,7 +27,7 @@ def page(db):
     st.title('Voyant Tools')
     st.write('Envía tus transcripciones a [Voyant Tools](https://voyant-tools.org) y ábrelas allí: nubes de palabras, tendencias, contextos, correlaciones y temas. '
              'Elige qué textos se envían y cómo se agrupan.')
-    texts = with_text(filters(db, 'voyant'))
+    texts = with_text(filters(db, 'voyant', single=True))
     by = st.radio('Cómo se agrupan', list(voyant.GROUPS), format_func=voyant.GROUPS.get, key='voyant_by',
                   help='Voyant compara documentos entre sí. Con un documento por periódico o por autora, sus gráficos comparan periódicos o autoras; con uno por texto, siguen el orden cronológico.')
     docs = voyant.documents(texts, by)

@@ -9,16 +9,20 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from ..accents import correct, doubtful, split_glued, summary
-from ..db import KINDS, VERSE, now, parse_date
+from ..db import GENRES, KINDS, NO_ORIGIN, ORIGINS, VERSE, composers_of, genres_of, now, parse_date
 from ..images import TYPES, add_file, apply_edit, find_page, jpeg, load
 from ..language import LABELS, fold, measure_themes, unknown_words
 from ..references import fetch_record, find_url, is_bvph, parse_reference, read_heading
+from ..linkeddata import is_person, signers
 from ..places import COUNTRIES, locate
+from ..provenance import describe, reading
 from ..thesaurus import ATTRIBUTION, default_keywords, get, suggest
 from ..topics import keywords
 from ..ocr import draw_order, transcribe
+from ..works import editions
 from .authors import wikidata_box
 from .common import *
+from .works import open_work
 
 _viewer = components.declare_component('hemeroteca_visor', path=str(Path(__file__).resolve().parents[1] / 'visor'))
 SMALL = 10  # alto de línea, en píxeles, por debajo del cual la lectura es poco fiable
@@ -57,6 +61,21 @@ def fields(db, old, key):
     a, b = st.columns([1, 3])
     kind = a.selectbox('Tipo', KINDS, KINDS.index(old['kind']) if old.get('kind') in KINDS else 0, key=key + 'kind')
     title = b.text_input('Título', old.get('title', ''), key=key + 'title', help='Si no lleva título, escribe las primeras palabras entre corchetes.')
+    genre, origin, composer, score = (old.get(k) or '' for k in ('genre', 'origin', 'composer', 'score'))
+    if kind == 'canción':
+        own = genres_of({'genre': genre})
+        a, b = st.columns([3, 2])
+        chosen = a.multiselect('Género musical', sorted({*GENRES, *genre_list(db.texts()), *own}, key=str.casefold), own, accept_new_options=True, key=key + 'genre',
+                                placeholder='Elige uno o varios, o escribe otro', help='Sirve para filtrar en todas las pantallas. Déjalo vacío si no se sabe.')
+        genre = '; '.join(dict.fromkeys(g.replace(';', ',').strip() for g in chosen if g.strip()))
+        options = ['', *ORIGINS] + ([origin] if origin not in ('', *ORIGINS) else [])
+        origin = b.selectbox('Original o traducción', options, options.index(origin), format_func=lambda v: v or NO_ORIGIN, key=key + 'origin', help='Si la letra se escribió en español o procede de otra lengua.')
+        own = composers_of({'composer': composer})
+        a, b = st.columns([3, 2], vertical_alignment='bottom')
+        chosen = a.multiselect('Compositor de la música', sorted({*composer_list(db.texts()), *own}, key=str.casefold), own, accept_new_options=True, key=key + 'composer',
+                               placeholder='Elige uno o varios, o escribe otro', help='Quien escribió la música. La letra va en «Autoría».')
+        composer = '; '.join(dict.fromkeys(c.replace(';', ',').strip() for c in chosen if c.strip()))
+        score = 'sí' if b.checkbox('Trae partitura', bool(score), key=key + 'score', help='Márcalo si esta publicación incluye la música escrita.') else ''
     authors = sorted({t['author'] for t in db.texts() if t['author']} | ({db.setting('figure')} - {''}), key=str.casefold)
     current = old.get('author') or None
     a, b = st.columns(2)
@@ -96,7 +115,7 @@ def fields(db, old, key):
         checked = parse_date(when)
         if url.strip() and not url.strip().startswith(('http://', 'https://')):
             raise ValueError('El enlace debe empezar por https:// o http://.')
-        return dict(kind=kind, title=title.strip() or untitled, author=(author or '').strip(), signature=signature.strip(), date=checked, page=page.strip(), number=number.strip(),
+        return dict(kind=kind, genre=genre, origin=origin, composer=composer, score=score, title=title.strip() or untitled, author=(author or '').strip(), signature=signature.strip(), date=checked, page=page.strip(), number=number.strip(),
                     relation=relation, section=section.strip(), archive=archive.strip(), url=url.strip(), volume=volume.strip(), library=library.strip(), rights=rights.strip(), reprint_of=reprint, notes=notes.strip(), open_text=int(open_text), newspaper_id=paper(), updated=now())
     return values
 
@@ -366,12 +385,16 @@ def detail_page(db):
                 db.update('texts', t['id'], **data)
                 flash('Ficha guardada.')
                 st.rerun()
-        if t['author']:
-            wikidata_box(db, t['author'])
+        known = {x['author'] for x in texts} | {*composer_list(texts)}
+        for name in dict.fromkeys([*signers(t['author'] or '', known), *composers_of(t)]):
+            if is_person(name):
+                wikidata_box(db, name)
         previous_box(db, t)
-        copies = [x for x in texts if x['reprint_of'] == t['id']]
+        copies = [x for x in next(g for g in editions(texts).values() if t['id'] in {y['id'] for y in g}) if x['id'] != t['id']]
         if copies:
-            st.write('**Otras apariciones de este texto**')
+            st.write('**Otras ediciones de este texto**')
+            if st.button('Ver todas las ediciones juntas', key='all_' + t['id'], type='primary'):
+                open_work(t['id'])
             for x in copies:
                 if st.button(label_of(x), key='copy_' + x['id']):
                     open_text(x['id'])
@@ -556,7 +579,7 @@ def text_panel(db, t, images, image, draft):
     versions = db.rows('SELECT * FROM versions WHERE text_id=? ORDER BY created DESC, rowid DESC', id)
     if versions:
         with st.expander('Versiones anteriores y lecturas automáticas'):
-            labels = {v['id']: v['created'][:16].replace('T', ' ') + ' (UTC) · ' + v['origin'] for v in versions}
+            labels = {v['id']: v['created'][:16].replace('T', ' ') + ' (UTC) · ' + v['origin'] + (f" ({describe(v['detail'])})" if describe(v['detail']) else '') for v in versions}
             v = st.selectbox('Versión', list(labels), format_func=labels.get, key='ver_' + id)
             old = next(x for x in versions if x['id'] == v)['body']
             st.text(old)
@@ -620,7 +643,7 @@ def run_ocr(db, t, images, keep, accents, modern, before):
     if not text:
         st.warning('No se ha encontrado texto. Prueba a marcar la zona o a girar la imagen.')
         return
-    db.insert('versions', text_id=t['id'], body=text, origin='lectura automática', detail=json.dumps({'motor': engine, 'imagenes': [i['id'] for i in images]}), created=now())
+    db.insert('versions', text_id=t['id'], body=text, origin='lectura automática', detail=reading(engine, accents, [db.one('SELECT * FROM images WHERE id=?', i['id']) for i in images]), created=now())
     changes = []
     if accents:
         text, changes = polish(text, modern)

@@ -4,9 +4,10 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from ..credits import AUTHOR, FUNDING, logos_html
-from ..db import KINDS, STATUS, parse_date, search
+from ..db import KINDS, NO_COMPOSER, NO_GENRE, NO_ORIGIN, ORIGINS, STATUS, WITH_SCORE, WITHOUT_SCORE, composers_of, genres_of, parse_date, search
 from ..places import COUNTRIES, locate
 from ..transfer import csv_bytes
+from ..works import once
 from .. import thesaurus
 
 PAGES = {}
@@ -46,8 +47,23 @@ def relations(db):
     return [''] + relation_labels(figure) if figure else []
 
 
-def filters(db, key, expanded=False):
-    """Filtros comunes a todas las pantallas. Devuelve los textos que los cumplen."""
+def genre_list(texts):
+    """Géneros musicales que ya aparecen en las fichas."""
+    return sorted({g for t in texts for g in genres_of(t)}, key=str.casefold)
+
+
+def composer_list(texts):
+    return sorted({c for t in texts for c in composers_of(t)}, key=str.casefold)
+
+
+def unsigned(text):
+    """La publicación no da autoría y así consta en la ficha."""
+    return (text['author'] or '').strip().casefold() == 'sin firma'
+
+
+def filters(db, key, expanded=False, single=None):
+    """Filtros comunes a todas las pantallas. Devuelve los textos que los cumplen.
+    Con «single» se ofrece contar una sola vez los textos reimpresos; su valor indica si viene marcado."""
     texts = db.texts()
     present = lambda k: sorted({t[k] for t in texts if t[k]}, key=str.casefold)
     query = st.text_input('Buscar', key=key + '_q', placeholder='Título, autoría, periódico o palabras del texto. Entre comillas, la frase exacta.')
@@ -68,11 +84,32 @@ def filters(db, key, expanded=False):
             f['relation'] = c.multiselect('Relación', options[1:], key=key + '_r', placeholder='Todas')
         f['status'] = d.multiselect('Estado', STATUS, key=key + '_st', placeholder='Todos')
         labels = {t['id']: t['label'] for t in db.rows('SELECT * FROM themes ORDER BY label')}
-        chosen = st.multiselect('Tema asignado', list(labels), format_func=labels.get, key=key + '_t', placeholder='Todos')
+        songs = [t for t in texts if t['kind'] == 'canción']
+        genres = genre_list(texts)
+        place = st
+        if songs or genres:
+            a, b = st.columns(2)
+            f['genre'] = a.multiselect('Género musical', genres + ([NO_GENRE] if any(not genres_of(t) for t in songs) else []), key=key + '_g', placeholder='Todos')
+            f['origin'] = b.multiselect('Original o traducción', ORIGINS + [NO_ORIGIN], key=key + '_o', placeholder='Todas')
+            a, b, place = st.columns(3)
+            known = composer_list(texts)
+            f['composer'] = a.multiselect('Compositor de la música', known + ([NO_COMPOSER] if any(not composers_of(t) for t in songs) else []), key=key + '_mu', placeholder='Todos')
+            f['score'] = b.selectbox('Partitura', [WITH_SCORE, WITHOUT_SCORE], None, key=key + '_sc', placeholder='Da igual', help='Si esa publicación trae la música escrita, además de la letra.')
+        chosen = place.multiselect('Tema asignado', list(labels), format_func=labels.get, key=key + '_t', placeholder='Todos')
         if chosen:
             marks = ','.join('?' * len(chosen))
             f['ids'] = {r['text_id'] for r in db.rows(f'SELECT text_id FROM text_themes WHERE theme_id IN ({marks})', *chosen)} or {'ninguno'}
-    return search(texts, query, **f)
+    found = search(texts, query, **f)
+    if any(unsigned(t) for t in texts) and st.toggle('Dejar fuera las que no llevan firma', key=key + '_signed', help='Quita de la pantalla y de los recuentos las fichas con autoría «Sin firma». No borra nada.'):
+        found = [t for t in found if not unsigned(t)]
+    if single is None or not any(t['reprint_of'] for t in texts):
+        return found
+    if not st.toggle('Contar una sola vez los textos reimpresos', single, key=key + '_once', help='Cada obra cuenta una vez, aunque tenga varias ediciones. Las ediciones se ven en «Obras y ediciones».'):
+        return found
+    works = once(found, texts)
+    if len(works) < len(found):
+        st.caption(f'{len(found)} fichas, que corresponden a {len(works)} obras distintas.')
+    return works
 
 
 def with_text(texts):

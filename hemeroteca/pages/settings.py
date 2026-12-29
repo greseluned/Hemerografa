@@ -2,6 +2,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from .. import tables
 from ..credits import LOGOS, logo, save_logo
 from ..language import fold
 from ..transfer import backup, import_gresel, restore
@@ -106,6 +107,21 @@ def page(db):
                 save_project(db, name, figure, members)
                 st.session_state.setdefault('flash', 'Proyecto guardado.')
                 st.rerun()
+    st.subheader('Importar fichas desde una tabla')
+    st.write('Admite un CSV con las mismas columnas que la hoja «Textos» que exporta la aplicación. Solo es obligatoria «Título». Las imágenes no se importan, y las fichas que ya existen no se modifican.')
+    st.download_button('Descargar una tabla vacía (CSV)', csv_bytes([dict.fromkeys(tables.KNOWN, '')]).split(b'\n')[0] + b'\n', 'fichas.csv', 'text/csv')
+    file = st.file_uploader('Tabla (.csv)', ['csv'], key='table')
+    if file:
+        rows = tables.read(file.getvalue())
+        problems = tables.check(rows)
+        for p in problems[:15]:
+            st.error(p)
+        if len(problems) > 15:
+            st.caption(f'Y {len(problems) - 15} problemas más.')
+        if not problems and st.button(f"Importar {len(rows)} {'ficha' if len(rows) == 1 else 'fichas'}", type='primary'):
+            with st.spinner('Importando y buscando nombres…'):
+                added, skipped = tables.load(db, rows)
+            st.success(f'{added} fichas añadidas.' + (f' {skipped} ya estaban.' if skipped else ''))
     st.subheader('Traer poemas de GRESEL')
     st.write('Copia las publicaciones de un catálogo GRESEL con sus imágenes y transcripciones. El catálogo de GRESEL solo se lee. La métrica, los libros, las partituras y las fichas biográficas no se traen.')
     folder = st.text_input('Carpeta de datos de GRESEL', str(Path.home() / 'GRESEL-datos'))

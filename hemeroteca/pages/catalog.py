@@ -2,13 +2,14 @@ import streamlit as st
 
 from ..conllu import corpus_conllu
 from ..places import COUNTRIES, locate
+from ..tei import corpus_tei
 from ..transfer import COLUMNS, corpus_zip, excel
 from .common import *
 
 
 def texts_page(db):
     st.title('Textos')
-    found = filters(db, 'list')
+    found = filters(db, 'list', single=False)
     if not db.one('SELECT id FROM texts LIMIT 1'):
         st.info('Todavía no hay textos. Empieza con la foto o el escaneo de un artículo o un poema.')
         if st.button('Añadir el primer texto', type='primary'):
@@ -16,6 +17,14 @@ def texts_page(db):
         return
     st.caption(f'{len(found)} textos. Haz clic en la casilla de una fila para abrir su ficha.')
     shown = [('date', 'Fecha'), ('title', 'Título'), ('author', 'Autoría'), ('newspaper', 'Periódico'), ('country', 'País'), ('kind', 'Tipo')]
+    if any(t['genre'] for t in found):
+        shown.append(('genre', 'Género'))
+    if any(t['origin'] for t in found):
+        shown.append(('origin', 'Original o traducción'))
+    if any(t['composer'] for t in found):
+        shown.append(('composer', 'Compositor'))
+    if any(t['score'] for t in found):
+        shown.append(('score', 'Partitura'))
     if db.setting('figure'):
         shown.append(('relation', 'Relación'))
     shown.append(('status', 'Estado'))
@@ -28,7 +37,7 @@ def texts_page(db):
         st.session_state['list_reset'] = st.session_state.get('list_reset', 0) + 1  # al volver, sin fila marcada
         open_text(found[event.selection.rows[0]]['id'])
     st.subheader('Exportar esta selección')
-    a, b, c = st.columns(3)
+    a, b, c, d = st.columns(4)
     if a.button('Preparar Excel', help='Fichas, transcripciones, nombres, temas y periódicos en hojas separadas.', width='stretch'):
         st.session_state['excel'] = excel(db, found)
     if 'excel' in st.session_state:
@@ -42,6 +51,10 @@ def texts_page(db):
             st.session_state['conllu'] = corpus_conllu(db, found)
     if 'conllu' in st.session_state:
         c.download_button('Descargar CoNLL-U', st.session_state['conllu'], 'corpus.conllu', 'text/plain', type='primary', width='stretch')
+    if d.button('Preparar TEI', help='Un XML con todos los textos transcritos, su fuente y su procedencia, para edición digital.', width='stretch'):
+        st.session_state['tei'] = corpus_tei(db, found, db.setting('project'))
+    if 'tei' in st.session_state:
+        d.download_button('Descargar TEI', st.session_state['tei'], 'corpus.xml', 'application/xml', type='primary', width='stretch')
 
 
 def papers_page(db):

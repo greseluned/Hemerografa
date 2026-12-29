@@ -21,7 +21,7 @@ TABLES = {
         'relation': 'Relación con la figura o el grupo central: de, sobre o menciona', 'url': 'Enlace al ejemplar', 'archive': 'Biblioteca digital donde se consulta', 'notes': 'Notas',
         'reprint_of': 'Otro registro del mismo texto, si es una reproducción', 'body': 'Transcripción vigente', 'status': 'Sin transcribir, por revisar o revisado', 'created': 'Fecha de alta',
         'updated': 'Último cambio', 'volume': 'Año del periódico (XXIII)', 'library': 'Archivo que conserva el ejemplar y signatura', 'rights': 'Derechos de la copia digital',
-        'reference': 'Referencia original pegada', 'open_text': '1 si el texto completo se puede publicar en la web'}),
+        'reference': 'Referencia original pegada', 'genre': 'Género musical de las canciones; si hay varios, separados por punto y coma', 'origin': 'Si la letra de la canción es original en español, traducción o letra nueva para una música anterior; vacío, sin determinar', 'composer': 'Compositor de la música; si hay varios, separados por punto y coma', 'score': '«sí» cuando esa publicación trae la partitura', 'open_text': '1 si el texto completo se puede publicar en la web'}),
     'previous': ('Publicaciones anteriores del mismo texto en otros periódicos o revistas', {
         'id': 'Identificador interno', 'text_id': 'Texto de la ficha', 'newspaper_id': 'Periódico o revista donde se publicó antes', 'date': 'Fecha, completa o parcial', 'title': 'Título, si era distinto',
         'url': 'Enlace', 'notes': 'Cómo se sabe, u otras notas'}),
@@ -29,11 +29,11 @@ TABLES = {
         'id': 'Identificador interno', 'text_id': 'Texto al que pertenece', 'path': 'Archivo original dentro de la carpeta «imagenes»', 'sha256': 'Huella digital: detecta duplicados y cambios',
         'name': 'Nombre con que se subió', 'position': 'Orden de lectura', 'edit': 'Ajustes de giro, perspectiva y luz (JSON); el original no se toca', 'zones': 'Zonas marcadas, en su orden (JSON, de 0 a 1)'}),
     'versions': ('Historial: lecturas automáticas y textos anteriores', {
-        'id': 'Identificador interno', 'text_id': 'Texto al que pertenece', 'body': 'Texto completo de esa versión', 'origin': 'Lectura automática, versión anterior o texto pegado', 'detail': 'Motor e imágenes usadas (JSON)',
+        'id': 'Identificador interno', 'text_id': 'Texto al que pertenece', 'body': 'Texto completo de esa versión', 'origin': 'Lectura automática, versión anterior o texto pegado', 'detail': 'Motor y versión, versión de la aplicación, imágenes, zonas y ajustes usados (JSON)',
         'created': 'Fecha'}),
     'themes': ('Temas y sus palabras clave', {'id': 'Identificador interno', 'label': 'Nombre', 'keywords': 'Palabras clave; * abarca las terminaciones',
         'uri': 'Descriptor del tesauro de la UNESCO: su dirección permanente'}),
-    'authors': ('Autorías consultadas en Wikidata', {
+    'authors': ('Autorías y compositores consultados en Wikidata', {
         'id': 'Identificador interno', 'name': 'Nombre, igual que en la autoría de las fichas', 'qid': 'Identificador de Wikidata; vacío si se buscó y no estaba', 'label': 'Nombre en Wikidata',
         'description': 'Descripción en Wikidata', 'birth': 'Nacimiento, con la precisión conocida', 'death': 'Fallecimiento', 'viaf': 'Identificador VIAF', 'bne': 'Identificador de la Biblioteca Nacional de España',
         'wikipedia': 'Artículo en la Wikipedia en español', 'checked': 'Fecha de la consulta'}),
@@ -154,6 +154,8 @@ El número de temas se propone probando varios y midiendo si las palabras de cad
 **Tesauro de la UNESCO.** El programa incluye sus 4.500 descriptores (edición {edition()}), así que funciona sin conexión. Las sugerencias suman dos indicios: que las palabras del tema o del texto coincidan con el nombre o los sinónimos de un descriptor, y que tengan un significado cercano según los vectores de spaCy. En las sugerencias no entran países ni grupos de lenguas, que sí están en la lista completa. Para un solo texto, solo se sugieren descriptores cuyo nombre o sinónimo aparece entero entre sus palabras características. Es un tesauro actual y general: a veces el término más próximo no es el que usaba la época.
 
 **Autorías en Wikidata.** Solo se consulta cuando pulsas «Buscar», y solo se envía el nombre. Se descarta lo que no son personas y tú confirmas cuál es, porque hay homónimos. Se guardan el identificador, las fechas y los enlaces a la BNE, VIAF y Wikipedia. El plazo de derechos se calcula con la ley española a partir de la fecha de muerte y es orientativo.
+
+**Propuestas para Wikidata y datos enlazados.** De las personas que no están en Wikidata se prepara una descripción con sus referencias; no se envía nada. El buscador publicable describe el catálogo en JSON-LD con schema.org, sin transcripciones.
 
 **Datos de la biblioteca digital.** La referencia pegada se analiza en este ordenador. Solo se consulta la Biblioteca Virtual de Prensa Histórica cuando pides rellenar una ficha con un enlace suyo.
 

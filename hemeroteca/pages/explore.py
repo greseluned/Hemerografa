@@ -11,7 +11,7 @@ from .common import *
 
 def words_page(db):
     st.title('Palabras')
-    texts = with_text(filters(db, 'words'))
+    texts = with_text(filters(db, 'words', single=True))
     if not texts:
         st.info('Guarda alguna transcripción para estudiar su vocabulario.')
         return
@@ -55,7 +55,7 @@ def coast():
 
 def maps_page(db):
     st.title('Mapa y fechas')
-    texts = filters(db, 'map')
+    texts = filters(db, 'map', single=False)
     st.caption(f'{len(texts)} textos en la selección.')
     if not texts:
         return
