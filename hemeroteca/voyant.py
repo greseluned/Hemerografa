@@ -4,7 +4,7 @@ from collections import defaultdict
 from urllib.parse import urlsplit
 
 SERVER = 'https://voyant-tools.org'
-GROUPS = {'text': 'Un documento por texto', 'author': 'Un documento por autora o autor', 'newspaper': 'Un documento por periódico', 'country': 'Un documento por país', 'kind': 'Un documento por tipo de texto'}
+GROUPS = {'text': 'Un documento por texto', 'author': 'Un documento por autora o autor', 'newspaper': 'Un documento por periódico', 'country': 'Un documento por país', 'kind': 'Un documento por tipo de texto', 'genre': 'Un documento por género musical', 'origin': 'Un documento con las letras originales y otro con las traducciones'}
 
 
 def clean_server(address):

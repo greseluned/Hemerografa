@@ -6,7 +6,7 @@ from .language import fold
 
 API = 'https://www.wikidata.org/w/api.php'
 ITEM = 'https://www.wikidata.org/wiki/'
-AGENT = f'Hemeroteca/{__version__} (catalogo local de prensa historica; LINHD-UNED) python-requests'
+AGENT = f'Hemerografa/{__version__} (catalogo local de prensa historica; LINHD-UNED) python-requests'
 FIELDS = ('qid', 'label', 'description', 'birth', 'death', 'viaf', 'bne', 'wikipedia')
 
 

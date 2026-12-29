@@ -11,17 +11,19 @@ import zipfile
 from contextlib import closing
 from pathlib import Path, PurePosixPath
 
-from .db import VERSION, now
+from .db import VERSION, composers_of, now
 from .references import BVPH, parse_reference
 from .thesaurus import get
 from .wikidata import ITEM
+from .linkeddata import people as people_of, role_names, count
+from .works import rows as works_of
 from .language import LABELS, measure_themes, words
 
 LA_VANGUARDIA = 'https://prensahistorica.mcu.es/es/consulta/registro.do?control=BVPH20160000757'
 COLUMNS = [('kind', 'Tipo'), ('title', 'Título'), ('author', 'Autoría'), ('signature', 'Firma impresa'), ('relation', 'Relación'), ('newspaper', 'Periódico'),
            ('city', 'Ciudad'), ('country', 'País'), ('date', 'Fecha'), ('volume', 'Año del periódico'), ('number', 'Número'), ('page', 'Página'), ('section', 'Sección'),
            ('url', 'Enlace al ejemplar'), ('newspaper_url', 'Enlace al periódico'), ('archive', 'Biblioteca digital'),
-           ('library', 'Archivo que conserva el ejemplar'), ('rights', 'Derechos'), ('reference', 'Referencia original'), ('notes', 'Notas'), ('status', 'Estado')]
+           ('library', 'Archivo que conserva el ejemplar'), ('rights', 'Derechos'), ('reference', 'Referencia original'), ('notes', 'Notas'), ('status', 'Estado'), ('genre', 'Género musical'), ('origin', 'Original o traducción'), ('composer', 'Compositor'), ('score', 'Partitura')]
 
 
 def csv_bytes(rows):
@@ -46,7 +48,7 @@ def corpus_tables(store, texts):
     link = {t['label']: t['uri'] or '' for t in themes}
     wikidata = lambda name: ITEM + authors[name]['qid'] if authors.get(name, {}).get('qid') else ''
     for t in texts:
-        main.append({'Id': t['id'], **{label: t[key] or '' for key, label in COLUMNS}, 'Autoría en Wikidata': wikidata(t['author']), 'Reproduce otro texto': titles.get(t['reprint_of'], ''),
+        main.append({'Id': t['id'], **{label: t[key] or '' for key, label in COLUMNS}, 'Autoría en Wikidata': wikidata(t['author']), 'Compositor en Wikidata': ' | '.join(filter(None, map(wikidata, composers_of(t)))), 'Reproduce otro texto': titles.get(t['reprint_of'], ''), 'Id del texto que reproduce': t['reprint_of'] or '',
                      'Temas asignados': ', '.join(confirmed.get(t['id'], [])), 'Descriptores UNESCO': ' | '.join(link[x] for x in confirmed.get(t['id'], []) if link[x]), 'Palabras': len(words(t['body'])), 'Transcripción': t['body']})
         for m in measure_themes(t['body'], themes):
             if m['veces']:
@@ -62,10 +64,11 @@ def corpus_tables(store, texts):
     earlier = [{'Id': r['text_id'], 'Título': by_id[r['text_id']]['title'], 'Autoría': by_id[r['text_id']]['author'], 'Publicado antes en': r['newspaper'], 'Ciudad': r['city'], 'País': r['country'],
                 'Fecha anterior': r['date'], 'Título anterior': r['title'], 'Enlace': r['url'], 'Notas': r['notes'], 'Periódico de esta ficha': by_id[r['text_id']]['newspaper'],
                 'Fecha de esta ficha': by_id[r['text_id']]['date']} for r in store.previous_of() if r['text_id'] in ids]
-    people = [{'Autoría': n, 'Textos': sum(t['author'] == n for t in texts), 'Wikidata': wikidata(n), 'Descripción': a['description'], 'Nacimiento': a['birth'], 'Fallecimiento': a['death'], 'VIAF': a['viaf'],
-               'BNE': a['bne'], 'Wikipedia': a['wikipedia']} for n in sorted({t['author'] for t in texts if t['author']}, key=str.casefold)
+    people = [{'Autoría': n, 'Función': role_names(roles), 'Textos': count(roles), 'Wikidata': wikidata(n), 'Descripción': a['description'], 'Nacimiento': a['birth'], 'Fallecimiento': a['death'], 'VIAF': a['viaf'],
+               'BNE': a['bne'], 'Wikipedia': a['wikipedia']} for n, roles in sorted(people_of(texts).items(), key=lambda p: p[0].casefold())
               for a in [authors.get(n) or dict.fromkeys(('description', 'birth', 'death', 'viaf', 'bne', 'wikipedia'), '')]]
-    return {'Textos': main, 'Autorías': people, 'Publicaciones anteriores': earlier, 'Nombres': name_rows, 'Temas': measures, 'Periódicos': papers}
+    works = [{**{k: v for k, v in w.items() if k not in ('root', 'editions')}, 'Ids de sus ediciones': ' | '.join(t['id'] for t in w['editions'])} for w in works_of(texts, store.texts())]
+    return {'Textos': main, 'Autorías': people, 'Publicaciones anteriores': earlier, 'Nombres': name_rows, 'Temas': measures, 'Periódicos': papers, 'Obras': works}
 
 
 def excel(store, texts):

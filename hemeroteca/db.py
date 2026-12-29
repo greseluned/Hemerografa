@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from .language import fold
 
-VERSION = 5
+VERSION = 7
 SCHEMA = '''
 CREATE TABLE newspapers (id TEXT PRIMARY KEY, name TEXT NOT NULL, city TEXT DEFAULT '', country TEXT DEFAULT '',
   lat REAL, lon REAL, notes TEXT DEFAULT '', UNIQUE(name, city));
@@ -40,6 +40,14 @@ KINDS = ['artículo', 'poema', 'canción', 'entrevista', 'crónica', 'reseña o 
 VERSE = {'poema', 'canción'}  # respetan las líneas y las estrofas
 # Qué es cada aparición localizada en una hemeroteca. Las homónimas se guardan para no volver a revisarlas.
 LEADS = ['por comprobar', 'texto firmado', 'sobre ella', 'mención', 'anuncio de libro', 'recitado o representación', 'homónima']
+# Géneros musicales propuestos para las canciones. Cada proyecto añade los suyos al escribirlos; una canción puede tener varios, separados por «; ».
+GENRES = ['Balada', 'Bolero', 'Canción', 'Danza', 'Fox-trot', 'Habanera', 'Himno', 'Rumba', 'Tango', 'Vals']
+NO_GENRE = 'Sin género indicado'
+NO_COMPOSER = 'Sin compositor'
+WITH_SCORE, WITHOUT_SCORE = 'Con partitura', 'Sin partitura'
+# Si la letra se escribió en español o viene de otra lengua. Vacío: sin determinar.
+ORIGINS = ['Original', 'Traducción o versión', 'Letra nueva para una música anterior']
+NO_ORIGIN = 'Sin determinar'
 STATUS = ['sin transcribir', 'por revisar', 'revisado']
 # Temas iniciales de un catálogo nuevo: descriptor del tesauro de la UNESCO, su nombre y palabras clave.
 SEED_THEMES = {
@@ -84,13 +92,25 @@ MIGRATIONS = {2: ["ALTER TABLE newspapers ADD COLUMN subtitle TEXT DEFAULT ''", 
               + [f"UPDATE themes SET uri='{UNESCO}{id}' WHERE label='{label}'" for label, id in OLD_THEMES.items()],
               5: ['''CREATE TABLE leads (id TEXT PRIMARY KEY, author TEXT NOT NULL, newspaper_id TEXT REFERENCES newspapers(id), date TEXT DEFAULT '', volume TEXT DEFAULT '', number TEXT DEFAULT '',
                      page TEXT DEFAULT '', url TEXT DEFAULT '', snippet TEXT DEFAULT '', kind TEXT DEFAULT 'por comprobar', notes TEXT DEFAULT '', text_id TEXT REFERENCES texts(id) ON DELETE SET NULL, created TEXT)''',
-                  'CREATE INDEX leads_author ON leads(author)']}
+                  'CREATE INDEX leads_author ON leads(author)'],
+              6: ["ALTER TABLE texts ADD COLUMN genre TEXT DEFAULT ''", "ALTER TABLE texts ADD COLUMN origin TEXT DEFAULT ''"],
+              7: ["ALTER TABLE texts ADD COLUMN composer TEXT DEFAULT ''", "ALTER TABLE texts ADD COLUMN score TEXT DEFAULT ''"]}
 
 
 def data_dir():
     root = Path(os.environ.get('HEMEROTECA_DATOS') or Path.home() / 'Hemeroteca-datos').expanduser().resolve()
     (root / 'imagenes').mkdir(parents=True, exist_ok=True)
     return root
+
+
+def genres_of(text):
+    """Géneros musicales de una ficha, como lista."""
+    return [g.strip() for g in (text.get('genre') or '').split(';') if g.strip()]
+
+
+def composers_of(text):
+    """Compositores de una ficha, como lista."""
+    return [c.strip() for c in (text.get('composer') or '').split(';') if c.strip()]
 
 
 def uid():
@@ -352,6 +372,16 @@ def search(texts, query='', **filters):
                 skip |= not t['date'] or t['date'][:len(value)] < value[:len(t['date'])]
             elif key == 'end':
                 skip |= not t['date'] or t['date'][:len(value)] > value[:len(t['date'])]
+            elif key == 'genre':
+                own = genres_of(t) or ([NO_GENRE] if t['kind'] == 'canción' else [])
+                skip |= not set(own) & set(value)
+            elif key == 'origin':
+                skip |= (t['origin'] or (NO_ORIGIN if t['kind'] == 'canción' else '')) not in value
+            elif key == 'composer':
+                own = composers_of(t) or ([NO_COMPOSER] if t['kind'] == 'canción' else [])
+                skip |= not set(own) & set(value)
+            elif key == 'score':
+                skip |= bool(t['score']) != (value == WITH_SCORE)
             elif key == 'ids':
                 skip |= t['id'] not in value
             elif isinstance(value, list):
@@ -361,7 +391,7 @@ def search(texts, query='', **filters):
         if skip:
             continue
         if needles:
-            haystack = fold('\n'.join([t['title'], t['author'], t['signature'], t['newspaper'], t['section'], t['notes'], t['number'], t['library'], t['body']]))
+            haystack = fold('\n'.join([t['title'], t['author'], t['signature'], t['newspaper'], t['section'], t['notes'], t['composer'], t['number'], t['library'], t['body']]))
             flat = re.sub(r'\s+', ' ', haystack)
             if not all(n in flat for n in needles):
                 continue
