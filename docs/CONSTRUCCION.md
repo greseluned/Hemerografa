@@ -7,7 +7,7 @@ Este documento explica cómo está hecha la aplicación, para que se pueda revis
 - **Local.** Los datos y las imágenes no salen del ordenador, salvo las transcripciones que se decida enviar a Voyant Tools. Solo hay dos consultas a Internet, a la Biblioteca Virtual de Prensa Histórica y a Wikidata, y solo cuando se piden.
 - **Lo original no se pierde.** Las imágenes se guardan intactas y cada lectura automática se conserva junto a las versiones anteriores del texto.
 - **La máquina propone y la persona decide.** Títulos, tildes dudosas, nombres y temas se muestran para revisarlos.
-- **Datos abiertos.** SQLite, CSV, Excel, TXT y GEXF. Nada queda encerrado en el programa.
+- **Datos abiertos.** SQLite, CSV, Excel, TXT, TEI, CoNLL-U, JSON-LD y GEXF. Nada queda encerrado en el programa.
 - **Vocabularios compartidos.** Los temas se enlazan con el tesauro de la UNESCO y las autorías con Wikidata, para que los datos se puedan cruzar con los de otros proyectos.
 
 ### Arquitectura
@@ -27,7 +27,12 @@ La aplicación está escrita en Python 3.12. La interfaz es Streamlit, que se ab
 | `hemeroteca/thesaurus.py` | Tesauro de la UNESCO y sugerencia de descriptores |
 | `hemeroteca/wikidata.py` | Consulta de autorías |
 | `hemeroteca/references.py` | Referencias, fichas de la biblioteca digital, título y firma |
+| `hemeroteca/works.py` | Obras y ediciones: agrupa las reimpresiones de un mismo texto |
 | `hemeroteca/network.py` | Redes y exportación a Gephi |
+| `hemeroteca/linkeddata.py` | Personas, propuestas para Wikidata y JSON-LD |
+| `hemeroteca/tei.py` | Exportación en TEI |
+| `hemeroteca/tables.py` | Importación de fichas desde CSV |
+| `hemeroteca/provenance.py` | Con qué se hizo cada lectura automática |
 | `hemeroteca/publishing.py` | Página de búsqueda publicable |
 | `hemeroteca/transfer.py` | Excel, corpus TXT, copias de seguridad e importación |
 | `hemeroteca/pages/` | Una pantalla por archivo |
@@ -67,6 +72,8 @@ La muestra es pequeña y las transcripciones validadas pudieron partir de la lec
 LDA se ofrece porque es el más citado y permite comparar con otros estudios. No se probó BERTopic: necesita PyTorch, que multiplica el tamaño de la instalación. Las pruebas usan textos actuales y novelas, no prensa histórica.
 
 **El tesauro, dentro del programa.** Se incluye una copia reducida de 107 KB, así que las sugerencias no dependen de la conexión. Los temas guardan la dirección del descriptor, no solo su nombre.
+
+**Datos enlazados (`linkeddata.py`).** El buscador publicable incluye una descripción del catálogo en JSON-LD con schema.org: `Dataset`, `MusicComposition` con `lyricist` y `composer`, `CreativeWork` para lo demás y `Person` con `sameAs`. Las propuestas para Wikidata se escriben en el formato V1 de QuickStatements, con la dirección (P854) y la fecha de consulta (P813) en cada dato. No se propone ninguna fecha de actividad, porque una letra puede publicarse mucho después de escribirse.
 
 **Wikidata, con confirmación.** El programa nunca enlaza solo: muestra las personas que coinciden y elige quien cataloga, porque los homónimos son frecuentes.
 
