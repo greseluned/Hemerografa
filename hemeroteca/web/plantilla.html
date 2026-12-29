@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hemeroteca</title>
+<title>/*TITULO*/</title><meta name="description" content="/*RESUMEN*/">
+<script type="application/ld+json">/*ENLAZADOS*/</script>
 <style>
 :root{--v:#0d8878;--t:#23342f;--s:#586963;--l:#d5dfdc;--f:#f2f6f5}
 *{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--t);background:#fff}
@@ -35,8 +36,8 @@ const D=JSON.parse(document.getElementById('data').textContent),$=id=>document.g
 const fold=s=>[...(s||'').normalize('NFC')].map(c=>/[ñÑ]/.test(c)?'ñ':(c.normalize('NFD')[0]||c).toLowerCase()).join('');
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 const safe=u=>/^https?:\/\//i.test(u||'')?u:null;
-const F=[['n','Periódico'],['co','País'],['a','Autoría'],['k','Tipo'],['th','Tema'],['nm','Persona, lugar o institución'],['rel','Relación']];
-for(const r of D.textos){r.nm=(r.names||[]).map(x=>x[0]);r.h=' '+fold([r.t,r.a,r.n,r.c,r.co,r.sec,...r.th,...r.nm,...(r.prev||[]).map(p=>p.n)].join(' '))+' '+(r.w||'')+' '+(r.x?fold(r.x):'')+' ';r.h=r.h.replace(/[^\p{L}\p{N}]+/gu,' ');}
+const F=[['n','Periódico'],['co','País'],['a','Autoría'],['k','Tipo'],['g','Género musical'],['or','Original o traducción'],['mu','Compositor'],['pa','Partitura'],['th','Tema'],['nm','Persona, lugar o institución'],['rel','Relación']];
+for(const r of D.textos){r.iq=(r.ids||[]).map(x=>x[0]+' ('+x[1]+')');r.nm=(r.names||[]).map(x=>x[0]);r.h=' '+fold([r.t,r.a,r.n,r.c,r.co,r.sec,...(r.g||[]),...(r.mu||[]),...r.th,...r.nm,...(r.prev||[]).map(p=>p.n)].join(' '))+' '+(r.w||'')+' '+(r.x?fold(r.x):'')+' ';r.h=r.h.replace(/[^\p{L}\p{N}]+/gu,' ');}
 document.title=D.titulo;$('title').textContent=D.titulo;$('intro').textContent=D.intro;if(!D.intro)$('intro').remove();
 $('hint').textContent=(D.palabras?'Busca en las fichas y en las palabras de los textos.':'Busca en los datos de las fichas.')+' No importan las tildes. Basta con el principio de la palabra: divorci encuentra divorcio y divorciada.'+(D.completos?' Entre comillas se busca la frase exacta en los textos completos.':'');
 const vals=(r,k)=>Array.isArray(r[k])?r[k]:r[k]?[r[k]]:[];const controls={};
@@ -57,7 +58,7 @@ function snippet(r,T){if(!r.x||!T.length)return null;const f=fold(r.x);if(f.leng
 const day=d=>{const m=/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?$/.exec(d||'');if(!m)return's. f.';const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];return(m[3]?+m[3]+' de ':'')+(m[2]?M[m[2]-1]+' de ':'')+m[1];};
 function detail(r){const box=el('div',null,'d'),dl=el('dl');const row=(k,v)=>{if(!v||(Array.isArray(v)&&!v.length))return;dl.append(el('dt',k));const dd=el('dd');if(v instanceof Node)dd.append(v);else dd.textContent=Array.isArray(v)?v.join(', '):v;dl.append(dd);};
  const link=(u,t)=>{if(!safe(u))return null;const a=el('a',t);a.href=safe(u);a.target='_blank';a.rel='noopener noreferrer';return a;};
- row('Autoría',r.a);if(/^Q\d+$/.test(r.q||''))row('Identificación',link('https://www.wikidata.org/wiki/'+r.q,'Ver a '+r.a+' en Wikidata'));row('Firma impresa',r.f);row('Tipo',r.k);row('Periódico',[r.n,[r.c,r.co].filter(Boolean).join(', ')].filter(Boolean).join(' · '));row('Fecha',day(r.d));row('Año y número',[r.v&&'año '+r.v,r.num&&'n.º '+r.num].filter(Boolean).join(', '));row('Página',r.pg);row('Sección',r.sec);row('Relación',r.rel);
+ row('Autoría',r.a);row('Firma impresa',r.f);row('Tipo',r.k);row('Género musical',r.g);row('Compositor',r.mu);const I=(r.ids||[]).filter(x=>/^Q\d+$/.test(x[1]));if(I.length){const s=el('span');I.forEach((x,i)=>{if(i)s.append(' · ');s.append(link('https://www.wikidata.org/wiki/'+x[1],x[0]));});row('En Wikidata',s);}row('Partitura',r.pa);row('Original o traducción',r.or);row('Periódico',[r.n,[r.c,r.co].filter(Boolean).join(', ')].filter(Boolean).join(' · '));row('Fecha',day(r.d));row('Año y número',[r.v&&'año '+r.v,r.num&&'n.º '+r.num].filter(Boolean).join(', '));row('Página',r.pg);row('Sección',r.sec);row('Relación',r.rel);
  if(r.th.length){const s=el('span');r.th.forEach((t,i)=>{if(i)s.append(', ');s.append(link(D.unesco[t],t)||t);});row('Temas',s);}const G={PER:'Personas',LOC:'Lugares',ORG:'Instituciones y prensa'};for(const g in G)row(G[g],(r.names||[]).filter(x=>x[1]===g).map(x=>x[0]));
  if(r.prev&&r.prev.length)row('Publicado antes en',r.prev.map(p=>p.n+(p.d?` (${day(p.d)})`:'')).join('; '));
  row('Ejemplar',link(r.u,'Ver en la biblioteca digital'));row('Cabecera',link(r.nu,'Ver el periódico'));row('Biblioteca digital',r.ar);row('Archivo',r.li);row('Derechos de la copia',r.ri);box.append(dl);if(r.x)box.append(el('div',r.x,'x'));return box;}
@@ -67,7 +68,7 @@ function draw(){const T=terms();$('count').textContent=found.length===1?'1 texto
  if(!found.length)list.append(el('li','Ningún texto cumple esos criterios. Prueba con menos palabras o quita algún filtro.','r'));$('more').hidden=found.length<=shown;}
 $('more').onclick=()=>{shown+=20;draw();};$('form').onsubmit=e=>e.preventDefault();let wait;$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(run,180);};
 for(const k in controls)controls[k].onchange=()=>run();$('sort').onchange=()=>run();$('clear').onclick=()=>{$('q').value='';for(const k in controls)controls[k].value='';run();};
-$('csv').onclick=()=>{const C=[['Título','t'],['Autoría','a'],['Wikidata','q'],['Tipo','k'],['Periódico','n'],['Ciudad','c'],['País','co'],['Fecha','d'],['Número','num'],['Página','pg'],['Temas','th'],['Enlace','u']];
+$('csv').onclick=()=>{const C=[['Título','t'],['Autoría','a'],['Wikidata','q'],['Tipo','k'],['Género musical','g'],['Original o traducción','or'],['Compositor','mu'],['Personas en Wikidata','iq'],['Partitura','pa'],['Periódico','n'],['Ciudad','c'],['País','co'],['Fecha','d'],['Número','num'],['Página','pg'],['Temas','th'],['Enlace','u']];
  const q=v=>{v=Array.isArray(v)?v.join(', '):v||'';if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"';};const t='\ufeff'+[C.map(c=>q(c[0])),...found.map(r=>C.map(c=>q(r[c[1]])))].map(r=>r.join(';')).join('\r\n');
  const a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='resultados.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
 for(const l of D.logos){const i=el('img');i.src=l.src;i.alt=l.alt;i.width=l.w;$('logos').append(i);}$('foot').textContent=D.pie;
