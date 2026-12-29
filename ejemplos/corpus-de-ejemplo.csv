@@ -1,0 +1,18 @@
+﻿Id;Tipo;Título;Autoría;Firma impresa;Periódico;Ciudad;País;Fecha;Número;Página;Sección;Notas;Estado;Género musical;Original o traducción;Compositor;Partitura;Id del texto que reproduce;Transcripción
+ejemplo-01;poema;Farola del puerto;Elena Marín;E. Marín;El Faro de Ejemplo;Manila;Filipinas;1931-05-02;118;4;Páginas literarias;Texto inventado para probar la aplicación.;revisado;;;;;;"Farola del puerto,
+ojo de la espera,
+alumbras un barco
+que nunca regresa.
+
+La noche te apaga,
+el alba te besa,
+y Elena te mira
+callada en la arena."
+ejemplo-02;poema;Farola del puerto;Elena Marín;;La Gaceta Inventada;La Habana;Cuba;1931-08-15;;7;;Texto inventado para probar la aplicación.;sin transcribir;;;;;ejemplo-01;
+ejemplo-03;artículo;La lectura en las escuelas;Tomás Rivero;;La Gaceta Inventada;La Habana;Cuba;1932-02;;2;;Texto inventado para probar la aplicación.;revisado;;;;;;"La maestra Elena Marín visitó ayer las escuelas de La Habana para leer versos a las niñas y a los niños.
+
+La educación, dijo, empieza por escuchar. Las maestras aplaudieron la lectura y pidieron libros nuevos para la biblioteca."
+ejemplo-04;canción;Vals de la ventana;Tomás Rivero;;El Faro de Ejemplo;Manila;Filipinas;1933;;;;Texto inventado para probar la aplicación.;revisado;Vals;Original;Lucía Campos;sí;;"Abre la ventana,
+que quiere pasar
+un vals chiquitito
+que viene del mar."
