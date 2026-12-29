@@ -15,6 +15,10 @@ La instalación necesita Internet; después funciona sin conexión, salvo las co
 
 Descarga una copia desde **Copias y ajustes**. Después extrae el ZIP nuevo sobre la misma carpeta, acepta sustituir los archivos y vuelve a abrir **Instalar.bat**. Tus textos se conservan.
 
+## La portada
+
+**Inicio** resume el catálogo: cuántas obras y ediciones hay, un gráfico con las autorías que más se repiten y otro con los géneros. Cada obra cuenta una vez, aunque se reimprimiera; si tiene varios géneros, cuenta el primero. Las autorías que solo aparecen una vez van juntas en «Otros». Debajo hay cinco imágenes del archivo, que cambian cada día o al pulsar **Ver otras**.
+
 ## Trabajar con un texto
 
 1. **Añadir un texto.** Pega la referencia o el enlace de la biblioteca digital, el texto si ya lo tienes copiado, y sube fotos, escaneos, capturas o PDF. Pulsa **Rellenar la ficha con estos datos** y repasa lo que se haya encontrado:
@@ -36,9 +40,29 @@ Un texto puede tener todas las imágenes que hagan falta. Súbelas a la vez o co
 
 Cada palabra se compara con un diccionario que incluye todas las formas verbales. Si hay varias posibles (*hablo*, *habló*), decide el contexto. Las que dependen del sentido se listan bajo el texto para cambiarlas con un clic. **Corregir tildes en este texto** sirve también para textos pegados. Las tildes de época (*fué*, *dió*) se conservan salvo que marques **Modernizar**.
 
+## Canciones: género y original o traducción
+
+Si el tipo de la ficha es *canción*, aparecen dos campos. En **Género musical** se eligen uno o varios (tango, vals, kundiman…) o se escribe uno nuevo. **Original o traducción** indica si la letra se escribió en español, si es traducción o versión, o si es una letra nueva para una música anterior. Los dos están en **Filtros** en todas las pantallas, también para buscar las canciones a las que les falta el dato. En **Temas** y en **Voyant Tools** se pueden comparar los grupos, y los datos salen en Excel y en la página publicada.
+
+**Compositor de la música** y **Trae partitura** están en la ficha de cada canción y en los filtros de todas las pantallas. La letra va en «Autoría» y la música en «Compositor»; pueden ser varios. «Con partitura» se refiere a esa publicación: una canción puede salir con música en un número y solo con la letra en otro.
+
+## Obras y ediciones
+
+Un mismo texto puede haberse publicado muchas veces. Cada publicación tiene su ficha, y las fichas de un mismo texto se unen con **Reproduce un texto ya registrado**.
+
+- **Obras y ediciones** muestra una fila por obra, con el número de ediciones, la primera, la última y dónde salió. Al marcar una fila se abre la ficha de la obra: el texto y, una tras otra, todas las ediciones con su imagen, sus datos y sus notas. También se llega desde la ficha de cualquier edición, con **Ver todas las ediciones juntas**. Desde ahí se pueden **unir** obras repetidas o **separar** una edición. Al final se avisa de las obras distintas que comparten título.
+- **Dejar fuera las que no llevan firma** aparece bajo los filtros cuando hay fichas con autoría «Sin firma». Al marcarlo salen de las tablas, los recuentos y los gráficos de esa pantalla. No borra nada.
+- **Contar una sola vez los textos reimpresos** aparece bajo los filtros. Viene marcado en **Temas**, **Personas, lugares y más**, **Palabras** y **Voyant Tools**, para que las reimpresiones no inflen las cifras. En **Textos** y en **Mapa y fechas** viene sin marcar, porque ahí interesa cada publicación.
+- Basta con transcribir una edición. Si filtras por un periódico donde el texto salió sin transcribir, se usa la transcripción de otra edición.
+- El Excel lleva una hoja **Obras**.
+
 ## Autorías
 
-En **Autorías**, o en los datos de cada ficha, **Buscar en Wikidata** muestra las personas que pueden ser la que buscas, con su descripción y sus fechas. Pulsa **Es esta persona** y su nombre quedará enlazado en todas sus fichas. Si no la encuentra, puedes pegar el identificador (`Q8774916`) o anotar que no está. También aparecen sus fichas en la BNE, VIAF y Wikipedia, y una orientación sobre el plazo de derechos en España.
+En **Autorías** están quienes firman los textos y los compositores de las canciones. Las firmas conjuntas («Lily Raquiza y Ramón Estella») se separan si una de las personas también firma sola. Allí, o en los datos de cada ficha, **Buscar en Wikidata** muestra las personas que pueden ser la que buscas, con su descripción y sus fechas. Pulsa **Es esta persona** y su nombre quedará enlazado en todas sus fichas. Si no la encuentra, puedes pegar el identificador (`Q8774916`) o anotar que no está. También aparecen sus fichas en la BNE, VIAF y Wikipedia, y una orientación sobre el plazo de derechos en España.
+
+### Proponer personas a Wikidata
+
+**Preparar para Wikidata** reúne a las personas que has anotado con «No está», con una descripción y sus referencias. La lista completa se descarga en CSV. De las que tienen nombre completo y una referencia en línea, la aplicación escribe además las órdenes para QuickStatements, la herramienta con la que se crean fichas en Wikidata. No envía nada: las revisas y las ejecutas tú con tu usuario. Las atribuciones dudosas y los compositores tomados de un catálogo externo no se usan como referencia.
 
 ## Nombres
 
@@ -74,11 +98,13 @@ Cada persona instala su propio programa y tiene su propio catálogo. Para tener 
 
     Abrir.bat "D:\Otro catalogo"
 
+Si ya tienes un inventario, en **Copias y ajustes** puedes importarlo desde un CSV con las mismas columnas que exporta la aplicación; allí se descarga una tabla vacía. Para hacer una prueba hay un corpus inventado en la carpeta `ejemplos`.
+
 En **Copias y ajustes** también se pueden traer los poemas de un catálogo GRESEL. El original no se modifica.
 
 ## Exportar
 
-Desde **Textos** se exporta la selección filtrada a Excel, o a un corpus de archivos TXT con tablas CSV para AntConc, Voyant y programas similares. **Preparar CoNLL-U** crea un archivo con una palabra por línea y su lema, categoría, sintaxis y nombre propio.
+Desde **Textos** se exporta la selección filtrada a Excel, o a un corpus de archivos TXT con tablas CSV para AntConc, Voyant y programas similares. **Preparar TEI** crea un XML para edición digital, con la fuente y la procedencia de cada texto. **Preparar CoNLL-U** crea un archivo con una palabra por línea y su lema, categoría, sintaxis y nombre propio.
 
 ## Publicaciones anteriores y redes
 
@@ -87,7 +113,7 @@ En **Datos de la ficha** puedes anotar, si lo sabes, en qué otros periódicos o
 ## Buscar y publicar
 
 - **Buscar en tu catálogo.** En **Textos** se busca por palabras o frases en fichas y transcripciones, con filtros. En **Palabras** se ve cada aparición en su contexto. El archivo `hemeroteca.sqlite3` admite además consultas SQL con cualquier programa compatible.
-- **Publicar un buscador.** En **Publicar en la web** se crea un archivo `index.html` con buscador y filtros. Se sube a GitHub Pages o a cualquier web, y se puede incrustar. Por defecto permite buscar por palabras sin mostrar los textos; el texto completo solo sale en las fichas en las que marques que se puede publicar.
+- **Publicar un buscador.** En **Publicar en la web** se crea un archivo `index.html` con buscador y filtros. Se sube a GitHub Pages o a cualquier web, y se puede incrustar. Por defecto permite buscar por palabras sin mostrar los textos; el texto completo solo sale en las fichas en las que marques que se puede publicar. La página lleva también el catálogo en JSON-LD (schema.org), sin transcripciones, con los identificadores de Wikidata, VIAF, BNE y el tesauro de la UNESCO, para que lo lean buscadores y otros programas.
 
 ## Créditos
 

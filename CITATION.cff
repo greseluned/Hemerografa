@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: Si usas esta aplicación en tu investigación, cítala así.
 title: "Hemerógrafa: catálogo y análisis de textos en prensa histórica"
 type: software
-version: 1.4.0
-date-released: 2026-12-26
+version: 1.11.0
+date-released: 2026-12-29
 authors:
   - family-names: Ortuño Casanova
     given-names: Rocío
@@ -12,10 +12,11 @@ authors:
 license: GPL-3.0-or-later
 abstract: >-
   Aplicación local para catalogar, transcribir y analizar textos publicados en prensa histórica.
-  Exporta redes GEXF para Gephi, corpus para Voyant Tools y anotaciones CoNLL-U.
+  Agrupa las ediciones de cada obra, enlaza autorías y compositores con Wikidata y exporta
+  redes GEXF para Gephi, corpus para Voyant Tools, TEI, CoNLL-U y JSON-LD.
   Proyecto PID2023-151280OB-C22.
 keywords: [prensa histórica, humanidades digitales, OCR, reconocimiento de entidades, análisis de redes, Gephi, Voyant Tools, FAIR4RS]
-doi: 10.5281/zenodo.25694713
+doi: 10.5281/zenodo.25694712
 repository-code: "https://github.com/greseluned/Hemerografa"
 references:
   - type: software

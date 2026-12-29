@@ -1,12 +1,12 @@
 # Hemerógrafa
 
-**Catálogo, transcripción y análisis de prensa histórica · v1.4.0**
+**Catálogo, transcripción y análisis de prensa histórica · v1.11.0**
 
 Hemerógrafa es una aplicación independiente de investigación en humanidades digitales. Cada proyecto guarda en su propio catálogo las imágenes, el texto transcrito, la firma impresa, la autoría normalizada y los datos del ejemplar. Puedes comenzar con un catálogo vacío, sin una cuenta de GRESEL ni una base de datos previa.
 
 [Instalación](#instalar) · [Manual](LEEME.md) · [Interoperabilidad y FAIR4RS](docs/INTEROPERABILIDAD.md) · [Desarrollo y pruebas](CONTRIBUTING.md) · [Historial](CHANGELOG.md)
 
-[Software en Zenodo](https://doi.org/10.5281/zenodo.25694713) · [Corpus de 59 textos](https://doi.org/10.5281/zenodo.25694733) · [Repertorio de 206 escritoras](https://doi.org/10.5281/zenodo.25694736)
+[Software en Zenodo](https://doi.org/10.5281/zenodo.25694712) · [Corpus de 59 textos](https://doi.org/10.5281/zenodo.25694733) · [Repertorio de 206 escritoras](https://doi.org/10.5281/zenodo.25694736)
 
 ## Origen y adaptación
 
@@ -28,7 +28,9 @@ Hemerógrafa se inspira en [hesiOX](https://hesiox.es/), sistema de gestión hem
 | Estudiar vocabulario, contextos y evolución | TXT, ZIP y envío opcional a Voyant |
 | Analizar redes y recuperar sus evidencias | GEXF 1.2 y CSV de nodos y enlaces |
 | Procesar anotaciones lingüísticas | CoNLL-U con información adicional en MISC |
-| Compartir una selección | Buscador HTML con control de publicación del texto completo |
+| Preparar una edición digital | TEI P5 con fuente, responsables y procedencia |
+| Incorporar un inventario existente | Importación de fichas desde CSV |
+| Compartir una selección | Buscador HTML con control de publicación del texto completo y JSON-LD de schema.org |
 
 El diseño sigue los [principios FAIR para software de investigación](https://doi.org/10.15497/RDA00068). La guía de interoperabilidad indica qué permite comprobar cada formato, qué información se pierde y qué se debe registrar para repetir el análisis.
 
@@ -44,11 +46,13 @@ El diseño sigue los [principios FAIR para software de investigación](https://d
 - **Resume los temas principales** de cada periódico y autora, con sus palabras características.
 - **Guarda las menciones** localizadas en hemerotecas, aparte de los textos transcritos.
 - **Envía el corpus a Voyant Tools** y lo abre allí, por texto, autora o periódico.
-- **Enlaza las autorías con Wikidata**, y con ella a la BNE, VIAF y Wikipedia.
+- **Agrupa las ediciones** de una misma obra y permite contarla una sola vez.
+- **Describe canciones** con su género, compositor y partitura, si el catálogo las tiene.
+- **Enlaza las autorías y los compositores con Wikidata**, y con ella a la BNE, VIAF y Wikipedia. De quienes no están, prepara una propuesta con sus referencias.
 - **Dibuja redes** de circulación entre periódicos, de autorías y de personas mencionadas, que se abren con un clic en Gephi o Gephi Lite.
-- **Exporta en CoNLL-U**, con lemas, categorías, sintaxis y nombres propios.
+- **Exporta en TEI y en CoNLL-U**, con lemas, categorías, sintaxis y nombres propios.
 - **Publica** un buscador del corpus en un solo archivo HTML, que se puede incrustar en otra web.
-- **Exporta** a Excel, CSV y TXT.
+- **Exporta** a Excel, CSV y TXT, e importa fichas desde CSV.
 
 ![Página de búsqueda publicable](docs/imagenes/buscador.png)
 
@@ -65,7 +69,7 @@ sh mac-y-linux/instalar.sh
 sh mac-y-linux/abrir.sh
 ```
 
-La guía de uso está en [LEEME.md](LEEME.md). Los detalles técnicos, en [docs/CONSTRUCCION.md](docs/CONSTRUCCION.md) y en la pantalla «Cómo funciona».
+Para probarla sin datos propios hay un [corpus de ejemplo](ejemplos/LEEME.md). La guía de uso está en [LEEME.md](LEEME.md). Los detalles técnicos, en [docs/CONSTRUCCION.md](docs/CONSTRUCCION.md) y en la pantalla «Cómo funciona».
 
 ## Datos
 
@@ -73,7 +77,7 @@ El catálogo se guarda en `Hemeroteca-datos`, en la carpeta de usuario, fuera de
 
 ## Citar
 
-[Rocío Ortuño Casanova](https://orcid.org/0000-0003-2636-8279). (2026). *Hemerógrafa: catálogo y análisis de textos en prensa histórica* (v1.4.0) [software]. LINHD, UNED. Los datos para gestores bibliográficos están en [CITATION.cff](CITATION.cff).
+[Rocío Ortuño Casanova](https://orcid.org/0000-0003-2636-8279). (2026). *Hemerógrafa: catálogo y análisis de textos en prensa histórica* (v1.11.0) [software]. LINHD, UNED. https://doi.org/10.5281/zenodo.25694712. Ese DOI reúne todas las versiones; para citar una concreta, usa el que muestra Zenodo. Los datos para gestores bibliográficos están en [CITATION.cff](CITATION.cff).
 
 ## Licencia
 

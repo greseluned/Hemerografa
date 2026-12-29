@@ -12,6 +12,7 @@ El código de este repositorio se distribuye con licencia GNU GPL 3 o posterior 
 | | Europarl | Uso libre |
 | | *La Regenta*, *Los pazos de Ulloa* y *Marianela* (Project Gutenberg) | Dominio público |
 | `hemeroteca/datos/unesco.json.z` | Tesauro de la UNESCO, edición 2026-04-17: nombres en español e inglés, sinónimos y jerarquía | CC BY-SA 3.0 IGO |
+| `ejemplos/corpus-de-ejemplo.csv` | Textos inventados para este programa | CC0 1.0 |
 | `hemeroteca/world.json` | Natural Earth | Dominio público |
 | `hemeroteca/logos/` | LINHD, GRESEL, UNED, Grupo INHDIE, Ministerio de Ciencia, Innovación y Universidades, Unión Europea y Agencia Estatal de Investigación | De sus titulares. No se ceden con el código |
 
